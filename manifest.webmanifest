@@ -1,0 +1,13 @@
+{
+  "name": "ثبات - تمارين الثبات الأيزومترية",
+  "short_name": "ثبات",
+  "description": "تمارين ثبات أيزومترية على خمسة مستويات مع جدول أسبوعي ومؤقت",
+  "lang": "ar", "dir": "rtl",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#13232B", "theme_color": "#13232B",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
