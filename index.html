@@ -60,13 +60,6 @@ h1,h2,h3,p{margin:0}
 .ex svg{width:100%;height:auto;display:block;background:var(--soft);border-radius:6px}
 .ex h3{font-size:14px;margin-top:6px}
 .ex small{color:var(--mut);font-size:11px;font-family:var(--f-num);direction:ltr;display:block;text-align:start}
-.fig{width:100%;height:auto;display:block;background:var(--soft);border-radius:8px}
-.fig .fl{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 4}
-.fig .b{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.fig .a{fill:none;stroke:var(--acc);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.fig .h{fill:var(--card);stroke:var(--ink);stroke-width:3}
-.fig .ar{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fig .wl{stroke:var(--mut);stroke-width:5;stroke-linecap:round}
 ol.steps{margin:8px 0 0;padding-inline-start:20px}
 ol.steps li{margin-bottom:6px}
 .note{border-inline-start:3px solid var(--acc);padding:6px 10px;background:var(--soft);border-radius:4px;margin-top:10px;font-size:13px}
@@ -115,8 +108,6 @@ ol.steps li{margin-bottom:6px}
 .tgl button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px}
 .tgl button.on{border-color:var(--acc);color:var(--acc);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.pl .fig{max-height:30vh}
-.fig{overflow:hidden;background:var(--figbg)}
 .ex>h3{margin:0}
 .ex>small{margin-bottom:6px}
 .ex.wide{margin-bottom:10px;padding:10px}
@@ -126,6 +117,15 @@ ol.steps li{margin-bottom:6px}
 .q{margin:8px 2px 0;color:var(--acc);font-size:13px;font-weight:500}
 .fact{background:var(--soft);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13px}
 .fact b{display:block;color:var(--acc);margin-bottom:2px}
+
+.ph{position:relative;display:block;width:100%;aspect-ratio:3/2;border-radius:8px;overflow:hidden;background:#1a1d21}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph .pb{opacity:0;animation:phx 5s ease-in-out infinite}
+.ph .hb{position:absolute;inset-inline-start:8px;top:8px;background:var(--acc);color:var(--acc-ink);font-size:12px;font-weight:700;padding:2px 10px;border-radius:12px;opacity:0;animation:phb 5s ease-in-out infinite}
+@keyframes phx{0%,8%{opacity:0}30%,72%{opacity:1}94%,100%{opacity:0}}
+@keyframes phb{0%,30%{opacity:0}38%,68%{opacity:1}76%,100%{opacity:0}}
+.pl .ph{width:min(100%,calc(34vh*1.5));margin-inline:auto}
+@media (prefers-reduced-motion:reduce){.ph .pb{animation:none;opacity:1}.ph .hb{animation:none;opacity:1}}
 </style>
 <style>#app{padding-top:max(14px,env(safe-area-inset-top,0px))}.nav>div{margin:0 auto}</style></head><body>
 <div id="app"></div>
@@ -217,113 +217,26 @@ Object.keys(INFO).forEach(function(k){EX[k].fact=INFO[k].fact;EX[k].q=INFO[k].q}
 var QUOTES=["لا تحتاج إلى أن تكون الأفضل، تحتاج أن تبدأ.","الاستمرار أهم من الشدة.","جسمك يسمعك. قل له أنك قادر.","عشر دقائق ثابتة أفضل من ساعة مؤجلة.","كل جلسة تنتهيها تصوّت لنفسك الجديدة.","التنفس الهادئ أول سر الثبات.","اليوم الصعب هو الذي يصنع الفرق."];
 </script>
 <script>
-/* ===== ANIME FIGURES: angle-based rig, animated SVG. Facing right. ===== */
-var LEN={t:40,nk:7,hd:9,ua:22,fa:20,th:32,sh:30,ft:13},GY=146;
-var INK='#16222c',SKIN='#F6BA94',SKIN2='#E39B74',SKINF='#DDA07C',PANT='#34456a',PANTF='#283653',BOOT='#5a3e2c',BOOTF='#422d21',HAIR='#1c2a47',HAIRH='#5b86c4',ORG='#FF6A2B';
-function dr(a){a=a*Math.PI/180;return[Math.cos(a),Math.sin(a)]}
-function add(p,a,l){var d=dr(a);return[p[0]+d[0]*l,p[1]+d[1]*l]}
-function ang(a,b,k){var d=((b-a+540)%360)-180;return a+d*k}
-function ease(x){return x<0?0:x>1?1:x*x*(3-2*x)}
-var KEYS=['t','h','ua','fa','th','sh','ft','uaF','faF','thF','shF','ftF'];
-function mkPose(a,f){var q={t:a[0],h:a[1],ua:a[2],fa:a[3],th:a[4],sh:a[5],ft:a[6]};f=f||{};
- q.uaF=f.ua!=null?f.ua:q.ua;q.faF=f.fa!=null?f.fa:q.fa;q.thF=f.th!=null?f.th:q.th;q.shF=f.sh!=null?f.sh:q.sh;q.ftF=f.ft!=null?f.ft:q.ft;return q}
-/* pose = [torso, head, upperArm, foreArm, thigh, shin, foot] angles in degrees (0 = right, 90 = down). Second arg overrides the far limbs. */
-var POSES={
- plank:{a:mkPose([-9,-14,90,0,150,185,120]),b:mkPose([-5,-10,90,0,175,175,70]),anc:'WN',hl:'core'},
- side:{a:mkPose([-12,-8,90,0,160,190,110],{ua:-70,fa:-85}),b:mkPose([-6,-6,90,0,174,174,70],{ua:-88,fa:-92}),anc:'WN',hl:'core'},
- wall:{a:mkPose([-90,-90,90,85,90,90,0]),b:mkPose([-90,-90,70,20,0,90,0]),anc:'H',hl:'legs',wall:'L'},
- bridge:{a:mkPose([180,180,0,0,-60,65,0]),b:mkPose([155,172,5,5,-22,75,0]),anc:'S',hl:'glute,legs'},
- hollow:{a:mkPose([180,180,180,180,0,0,-70]),b:mkPose([200,205,195,195,-22,-22,-30]),anc:'H',hl:'core'},
- superman:{a:mkPose([0,0,0,0,180,180,170]),b:mkPose([-12,-14,-14,-14,190,190,185]),anc:'H',hl:'core,glute'},
- squat:{a:mkPose([-90,-90,80,80,90,90,0]),b:mkPose([-62,-68,25,-5,8,108,0]),anc:'AN',hl:'legs,glute'},
- pushup:{a:mkPose([-14,-14,140,45,168,168,65]),b:mkPose([-19,-24,90,90,160,160,65]),anc:'WN',hl:'core,arms'},
- palm:{a:mkPose([-90,-90,90,85,90,90,0]),b:mkPose([-90,-88,65,-15,90,90,0]),anc:'AN',hl:'arms'},
- calf:{a:mkPose([-90,-90,35,-15,90,90,0]),b:mkPose([-90,-92,35,-15,88,88,48]),anc:'TN',hl:'legs',wall:'R'},
- bird:{a:mkPose([-7,-8,90,90,90,180,175]),b:mkPose([-7,-8,-5,-5,90,180,175],{ua:90,fa:90,th:185,sh:185,ft:175}),anc:'H',hl:'core,glute'},
- split:{a:mkPose([-90,-90,92,85,90,90,0]),b:mkPose([-90,-90,92,85,20,100,0],{th:112,sh:175,ft:40}),anc:'AN',hl:'legs,glute'},
- boat:{a:mkPose([-100,-100,10,10,-55,70,0]),b:mkPose([-120,-120,-8,-8,-42,-42,-30]),anc:'H',hl:'core'}
-};
-function fk(q){var H=[0,0],S=add(H,q.t,LEN.t),Hd=add(S,q.h,LEN.nk+LEN.hd),p={H:H,S:S,Hd:Hd};
- p.EN=add(S,q.ua,LEN.ua);p.WN=add(p.EN,q.fa,LEN.fa);p.EF=add(S,q.uaF,LEN.ua);p.WF=add(p.EF,q.faF,LEN.fa);
- p.KN=add(H,q.th,LEN.th);p.AN=add(p.KN,q.sh,LEN.sh);p.TN=add(p.AN,q.ft,LEN.ft);
- p.KF=add(H,q.thF,LEN.th);p.AF=add(p.KF,q.shF,LEN.sh);p.TF=add(p.AF,q.ftF,LEN.ft);return p}
-var MARG={H:8,S:8,Hd:10,EN:5,WN:5,EF:5,WF:5,KN:7,AN:6,TN:4,KF:7,AF:6,TF:4};
-function initEx(E){var p=fk(E.b),mn=1e9,mx=-1e9;for(var n in p){mn=Math.min(mn,p[n][0]);mx=Math.max(mx,p[n][0])}
- var off=110-(mn+mx)/2;E.ax=p[E.anc][0]+off;E.wx=E.wall==='L'?p.H[0]+off-11:E.wall==='R'?p.WN[0]+off+6:0}
-function cap(a,b,r1,r2){var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
- return'M'+(a[0]+nx*r1).toFixed(1)+','+(a[1]+ny*r1).toFixed(1)+'L'+(b[0]+nx*r2).toFixed(1)+','+(b[1]+ny*r2).toFixed(1)+'L'+(b[0]-nx*r2).toFixed(1)+','+(b[1]-ny*r2).toFixed(1)+'L'+(a[0]-nx*r1).toFixed(1)+','+(a[1]-ny*r1).toFixed(1)+'Z'}
-function shapes(segs){var o='';segs.forEach(function(s){o+='<path d="'+cap(s[0],s[1],s[2],s[3])+'"/><circle cx="'+s[0][0].toFixed(1)+'" cy="'+s[0][1].toFixed(1)+'" r="'+s[2]+'"/><circle cx="'+s[1][0].toFixed(1)+'" cy="'+s[1][1].toFixed(1)+'" r="'+s[3]+'"/>'});return o}
-function chain(segs,fill){var o=shapes(segs);return'<g fill="'+INK+'" stroke="'+INK+'" stroke-width="3.4" stroke-linejoin="round">'+o+'</g><g fill="'+fill+'">'+o+'</g>'}
-function smooth(P){var n=P.length,d='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1);
- for(var i=0;i<n;i++){var a=P[(i-1+n)%n],b=P[i],c=P[(i+1)%n],e=P[(i+2)%n];
-  d+='C'+(b[0]+(c[0]-a[0])/6).toFixed(1)+','+(b[1]+(c[1]-a[1])/6).toFixed(1)+' '+(c[0]-(e[0]-b[0])/6).toFixed(1)+','+(c[1]-(e[1]-b[1])/6).toFixed(1)+' '+c[0].toFixed(1)+','+c[1].toFixed(1)}
- return d+'Z'}
-var ST=[[0,8,9],[.2,7.5,7.5],[.4,7,6.5],[.65,10.5,7.5],[.88,9.5,8],[1.02,6,6.5]];
-function sh2(p,dx,dy){var o={};for(var n in p)o[n]=[p[n][0]+dx,p[n][1]+dy];return o}
-function leg(p,q,K,A,T,th,sh,pc,bc,fx){var s=[[p.H,p[K],10,7.5],[p[K],p[A],7.5,6]];
- var back=add(p[A],sh+180,8),o=chain(s,pc);
- o+=chain([[p[A],back,6,6.3],[p[A],p[T],5,4.4]],bc);return o}
-function arm(p,K,E,W,fa,col){return chain([[p.S,p[E],5.8,4.9],[p[E],p[W],4.9,3.9],[p[W],add(p[W],fa,6),4.4,3.8]],col)}
-function headSVG(c,h){var rr=((h+90+540)%360)-180;if(Math.abs(rr)<=90)rr*=.65;
- return'<g transform="translate('+c[0].toFixed(1)+','+c[1].toFixed(1)+') rotate('+rr.toFixed(1)+')" stroke-linejoin="round">'+
- '<circle r="9" fill="'+SKIN+'" stroke="'+INK+'" stroke-width="1.6"/>'+
- '<path d="M8.5,0.5L11,2.8L8.3,3.2Z" fill="'+SKIN+'" stroke="'+INK+'" stroke-width="1.1"/>'+
- '<circle cx="-1.5" cy="1.5" r="2.2" fill="'+SKIN2+'" stroke="'+INK+'" stroke-width="1"/>'+
- '<path d="M2.4,-2.4L7.2,-1.8L6.6,1L2.8,.8Z" fill="#fff" stroke="'+INK+'" stroke-width="1"/>'+
- '<path d="M4.4,-2.3L6.8,-1.9L6.4,.8L4.6,.7Z" fill="#2b6cb0"/><path d="M5,-1.7L5.8,-1.6L5.6,-.6L5,-.6Z" fill="#fff"/>'+
- '<path d="M1.8,-4.6L7.8,-3.6" stroke="'+INK+'" stroke-width="1.3" stroke-linecap="round"/><path d="M5,5.3L7.4,5" stroke="'+INK+'" stroke-width="1" stroke-linecap="round"/>'+
- '<path d="M-10.5,3L-14,-3L-10,-5L-13.5,-11L-6.5,-9.5L-7,-16.5L-1,-11.5L3,-16.5L5,-10.5L11,-11.5L9.5,-5L11.5,-2L7,-3.5L8,.5L4,-3L1,-1L-1.5,-4.5L-4,-1L-7,2L-7.5,6Z" fill="'+HAIR+'" stroke="'+INK+'" stroke-width="1.5"/>'+
- '<path d="M-5,-9L-3,-12M1,-9L3,-12M-9,-5L-11,-8" stroke="'+HAIRH+'" stroke-width="1.1" stroke-linecap="round"/></g>'}
-function drawFig(id,tm,st){
- var E=POSES[id];if(E.ax==null)initEx(E);
- var c=st?2.4:(tm%5),k,hold=0;
- if(c<1.3)k=ease(c/1.3);else if(c<3.7){k=1;hold=Math.min(1,(c-1.3)/.3,(3.7-c)/.3)}else k=1-ease((c-3.7)/1.3);
- var q={};KEYS.forEach(function(n){q[n]=ang(E.a[n],E.b[n],k)});
- var w=st?0:Math.sin(tm*40)*hold;q.t+=w*.5;q.h+=w*.7;q.ua+=w*.8;q.th+=w*.5;q.sh-=w*.5;
- var p=fk(q),my=-1e9;for(var n in MARG){my=Math.max(my,p[n][1]+MARG[n])}
- p=sh2(p,E.ax-p[E.anc][0],GY-my);
- var glow=st?.4:(hold*(.45+.35*Math.sin(tm*5))),o='';
- if(E.wall){var wx=E.wx;o+='<rect x="'+(E.wall==='L'?wx-14:wx)+'" y="10" width="14" height="136" fill="#9fb0b3" stroke="'+INK+'" stroke-width="1.5"/><path d="M'+(E.wall==='L'?wx-14:wx)+',40h14M'+(E.wall==='L'?wx-14:wx)+',80h14M'+(E.wall==='L'?wx-14:wx)+',120h14" stroke="'+INK+'" stroke-width="1" opacity=".4"/>'}
- var F=sh2(p,-4,0),a=dr(q.t),fn=[-a[1],a[0]],bs=function(s){return[p.H[0]+a[0]*LEN.t*s,p.H[1]+a[1]*LEN.t*s]};
- /* far arm, far leg */
- o+=arm(F,0,'EF','WF',q.faF,SKINF);
- o+=leg(F,0,'KF','AF','TF',q.thF,q.shF,PANTF,BOOTF);
- /* torso */
- var fr=[],bk=[];ST.forEach(function(s){var b=bs(s[0]);fr.push([b[0]+fn[0]*s[1],b[1]+fn[1]*s[1]]);bk.unshift([b[0]-fn[0]*s[2],b[1]-fn[1]*s[2]])});
- var td=smooth(fr.concat(bk));
- o+='<path d="'+td+'" fill="'+SKIN+'" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>';
- var inner=[];ST.forEach(function(s){var b=bs(s[0]);inner.unshift([b[0]-fn[0]*(s[2]-3.4),b[1]-fn[1]*(s[2]-3.4)])});
- o+='<path d="'+smooth(bk.concat(inner.slice().reverse()))+'" fill="'+SKIN2+'" opacity=".55"/>';
- [.22,.34,.46].forEach(function(s){var b=bs(s);o+='<path d="M'+(b[0]+fn[0]*6.2).toFixed(1)+','+(b[1]+fn[1]*6.2).toFixed(1)+'L'+(b[0]+fn[0]*2).toFixed(1)+','+(b[1]+fn[1]*2).toFixed(1)+'" stroke="'+SKIN2+'" stroke-width="1.2" stroke-linecap="round"/>'});
- var pb=bs(.72);o+='<path d="M'+(pb[0]+fn[0]*10).toFixed(1)+','+(pb[1]+fn[1]*10).toFixed(1)+'Q'+(pb[0]+fn[0]*2+a[0]*-4).toFixed(1)+','+(pb[1]+fn[1]*2+a[1]*-4).toFixed(1)+' '+(pb[0]-a[0]*5+fn[0]*1).toFixed(1)+','+(pb[1]-a[1]*5+fn[1]*1).toFixed(1)+'" fill="none" stroke="'+SKIN2+'" stroke-width="1.3" stroke-linecap="round"/>';
- /* waistband + near leg + boot */
- var wb=add(p.H,q.t,9);o+=chain([[p.H,wb,9.4,9]],PANT);
- o+=leg(p,0,'KN','AN','TN',q.th,q.sh,PANT,BOOT);
- /* highlight overlay */
- var hl=E.hl||'',ov='',ovs='';
- if(hl.indexOf('core')>=0)ov+='<path d="'+td+'"/>';
- if(hl.indexOf('legs')>=0)ovs+=shapes([[p.H,p.KN,10,7.5],[p.KN,p.AN,7.5,6],[F.H,F.KF,10,7.5],[F.KF,F.AF,7.5,6]]);
- if(hl.indexOf('glute')>=0)ovs+='<circle cx="'+p.H[0].toFixed(1)+'" cy="'+p.H[1].toFixed(1)+'" r="9.5"/>';
- if(hl.indexOf('arms')>=0)ov+=shapes([[p.S,p.EN,5.8,4.9],[p.EN,p.WN,4.9,3.9]]);
- if(ov)o+='<g fill="'+ORG+'" opacity="'+(glow*.7).toFixed(2)+'">'+ov+'</g>';
- if(ovs)o='<g fill="'+ORG+'" stroke="'+ORG+'" stroke-width="7" stroke-linejoin="round" opacity="'+Math.min(.9,glow*1.2).toFixed(2)+'">'+ovs+'</g>'+o;
- /* near arm, neck, head */
- o+=arm(p,0,'EN','WN',q.fa,SKIN);
- o+=chain([[p.S,add(p.S,q.h,11),3.7,3.4]],SKIN);
- o+=headSVG(p.Hd,q.h);
- if(hold>.05&&!st){var hx=p.Hd[0],hy=p.Hd[1]-17;o+='<g stroke="'+ORG+'" stroke-width="2" stroke-linecap="round" opacity="'+hold.toFixed(2)+'"><path d="M'+(hx-9)+','+(hy+2)+'l-4,-5M'+hx+','+(hy-1)+'l0,-7M'+(hx+9)+','+(hy+2)+'l4,-5"/></g>'}
- return o}
+/* nearest real-photo equivalents */
+Object.assign(EX.wall,{ar:"الكرسي الوهمي",en:"Chair Hold",mu:"الفخذ الأمامي، الأرداف",
+ st:["قف والقدمان بعرض الكتفين.","اجلس للخلف كأنك على كرسي حتى تقترب الفخذان من الوضع الأفقي.","ثبّت والصدر مرتفع والذراعان ممدودتان أمامك."],
+ tip:"الوزن على الكعبين ولا تتجاوز الركبتان أصابع القدم كثيراً.",easy:"انزل ربع النزول فقط.",hard:"انزل حتى تصبح الفخذان أفقيتين تماماً.",
+ fact:"أظهرت مراجعات علمية أن تمارين السكوات الأيزومترية، مثل الجلوس على كرسي وهمي، قد تساعد على خفض ضغط الدم عند الالتزام بها لأسابيع."});
+Object.assign(EX.hollow,{ar:"ثبات رفع الساقين",en:"Lying Leg Raise Hold",mu:"أسفل البطن، ثنّيات الورك",
+ st:["استلقِ على الظهر وضع اليدين على الجانبين أو تحت الأرداف.","ارفع الساقين مستقيمتين حتى زاوية نحو 45 درجة.","ألصق أسفل الظهر بالأرض وثبّت مع تنفس منتظم."],
+ tip:"إن انحنى أسفل ظهرك عن الأرض فارفع الساقين أكثر أو اثنِ الركبتين.",easy:"اثنِ الركبتين قليلاً.",hard:"خفّض الساقين أكثر مع بقاء الظهر ملتصقاً بالأرض.",
+ fact:"رفع الساقين الثابت يدرّب أسفل البطن وثنّيات الورك، ويعلّم الجسم إبقاء أسفل الظهر ثابتاً تحت الحمل."});
+Object.assign(EX.bird,{ar:"رفع الساق من وضع الأربع",en:"Quadruped Leg Hold",mu:"الأرداف، الظهر، عضلات الجذع",
+ st:["على اليدين والركبتين، اليدان تحت الكتفين والركبتان تحت الورك.","مدّ ساقاً للخلف حتى تصبح بخط واحد مع الظهر.","ثبّت دون ميلان الحوض، ثم بدّل الجهة."],
+ tip:"تخيّل كوب ماء على أسفل ظهرك لا يقع.",easy:"ارفع الساق قليلاً فقط.",hard:"مدّ الذراع المعاكسة للأمام (الطائر والكلب).",
+ fact:"هذا التمرين مقدمة لتمرين «الطائر والكلب»، أحد التمارين الثلاثة التي يوصي بها ماكجيل لثبات العمود الفقري بضغط منخفض على الفقرات."});
+EX.calf.tip="ارتفع عمودياً دون ميل للأمام. الصورة تستخدم شريطاً مطاطياً، والتمرين بدونه كافٍ.";
+EX.pushup.tip="لا تدع الكتفين يرتفعان نحو الأذنين. في الصورة وضع الضغط الكامل، وللثبات ثبّت عند نصف النزول.";
+</script>
+<script>
+/* ===== EXERCISE PHOTOS: two real frames per exercise, cross-faded in a loop ===== */
 function fig(id,cls){
- return'<svg class="fig" viewBox="0 -8 220 168" data-fig="'+id+'"'+(cls===''?' data-st="1"':'')+' role="img" aria-label="'+EX[id].ar+'"><rect y="-8" width="220" height="168" style="fill:var(--figbg)"/><ellipse cx="110" cy="147" rx="86" ry="4" fill="#000" opacity=".12"/><line x1="0" y1="146" x2="220" y2="146" style="stroke:var(--figln)" stroke-width="1.5"/><g class="fg"></g></svg>'}
-var T0=performance.now(),TF=0,RM=false;
-try{RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-function figLoop(now){
- if(now-TF>=33){TF=now;var L=document.querySelectorAll('svg[data-fig]');
-  for(var i=0;i<L.length;i++){var s=L[i],stt=s.dataset.st||RM?1:0;if(stt&&s.dataset.d)continue;
-   var r=s.getBoundingClientRect();if(r.width===0||r.bottom<0||r.top>window.innerHeight)continue;
-   s.querySelector('.fg').innerHTML=drawFig(s.dataset.fig,(now-T0)/1000,stt);if(stt)s.dataset.d=1}}
- requestAnimationFrame(figLoop)}
-requestAnimationFrame(figLoop);
+ return'<div class="fig ph" role="img" aria-label="'+EX[id].ar+'"><img class="pa" src="img/'+id+'-0.jpg" alt="" loading="lazy" decoding="async"><img class="pb" src="img/'+id+'-1.jpg" alt="" loading="lazy" decoding="async"><span class="hb">ثبّت</span></div>'}
 </script>
 <script>
 /* ===== STATE ===== */
@@ -415,6 +328,7 @@ function vSet(){
   '<label class="fld">المظهر<select id="f-t" data-k="theme"><option value="auto"'+(S.theme==='auto'?' selected':'')+'>تلقائي</option><option value="light"'+(S.theme==='light'?' selected':'')+'>فاتح</option><option value="dark"'+(S.theme==='dark'?' selected':'')+'>داكن</option></select></label>'+
   '<div class="fld">صوت العدّ التنازلي'+sw('sound')+'</div><div class="fld">اهتزاز عند الانتقال'+sw('vib')+'</div></div>'+
   '<div class="card"><b>تثبيت التطبيق على جهازك</b><ol class="steps"><li>افتح رابط هذه الصفحة في متصفح كروم على هاتف سامسونج.</li><li>اضغط قائمة النقاط الثلاث أعلى الشاشة.</li><li>اختر «إضافة إلى الشاشة الرئيسية» ثم «تثبيت».</li></ol><div class="note">يبقى تقدمك محفوظاً على الجهاز.</div></div>'+
+  '<div class="card"><b>مصدر الصور</b><p style="color:var(--mut);font-size:13px">صور التمارين من قاعدة free-exercise-db المفتوحة (ملكية عامة).</p></div>'+
   '<div class="card"><b>تنبيه السلامة</b><p style="color:var(--mut);font-size:13px">تنفس بشكل طبيعي أثناء الثبات ولا تحبس النفس. توقف عند أي ألم حاد. إذا كنت تعاني من ضغط الدم أو مشاكل في القلب أو الظهر فاستشر طبيبك قبل البدء.</p></div>'+
   '<button class="btn w" data-a="reset">مسح التقدم</button>';
 }
